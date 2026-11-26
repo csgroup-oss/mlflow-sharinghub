@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -18,6 +18,8 @@
 
 Declare the blueprint for the views related to the authentication process.
 """
+
+from typing import cast
 
 from flask import Blueprint, Response, redirect, request
 
@@ -61,7 +63,7 @@ def login() -> Response:
 
     if AppConfig.GITLAB_URL and (client := oauth.create_client(GITLAB_CLIENT)):
         redirect_uri = url_for("auth.authorize", _root=True, _external=True)
-        return client.authorize_redirect(redirect_uri)
+        return cast("Response", client.authorize_redirect(redirect_uri))
 
     if AppConfig.SHARINGHUB_URL:
         redirect_uri = clean_url(AppConfig.SHARINGHUB_URL + "/api/auth/login")
@@ -69,7 +71,7 @@ def login() -> Response:
             redirect_uri,
             {"redirect_uri": url_for("serve", _project=project, _external=True)},
         )
-        return redirect(redirect_uri)
+        return cast("Response", redirect(redirect_uri))
 
     return make_internal_error_response()
 
@@ -84,8 +86,11 @@ def authorize() -> Response:
     session_auth["refresh_token"] = token.get("refresh_token")
     session_auth["userinfo"] = token.get("userinfo")
 
-    return redirect(
-        url_for("serve", _project=session_auth.get(_REDIRECT_PROJECT_SESSION_KEY))
+    return cast(
+        "Response",
+        redirect(
+            url_for("serve", _project=session_auth.get(_REDIRECT_PROJECT_SESSION_KEY))
+        ),
     )
 
 
@@ -95,5 +100,5 @@ def logout() -> Response:
     session_auth = get_session_auth()
     session_auth.clear()
     if AppConfig.LOGIN_AUTO_REDIRECT:
-        return redirect(url_for("auth.index"))
-    return redirect(url_for("serve"))
+        return cast("Response", redirect(url_for("auth.index")))
+    return cast("Response", redirect(url_for("serve")))

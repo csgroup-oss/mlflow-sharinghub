@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -17,13 +17,13 @@
 """Basic package test."""
 
 
-def test_package_import():
+def test_package_import() -> None:
     """Import package."""
-    import mlflow_sharinghub  # noqa: F401
+    import mlflow_sharinghub  # noqa: F401, PLC0415
 
 
-def test_package_version_is_defined():
+def test_package_version_is_defined() -> None:
     """Check imported package have __version__ defined."""
-    import mlflow_sharinghub
+    import mlflow_sharinghub  # noqa: PLC0415
 
     assert mlflow_sharinghub.__version__ != "undefined"

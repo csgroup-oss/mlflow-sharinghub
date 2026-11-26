@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -65,7 +65,7 @@ class GitlabClient(ProjectClient):
                 role=GitlabRole.from_gitlab_project(project_data),
             )
         except requests.HTTPError as err:
-            if err.response.status_code == HTTP_NOT_FOUND:
+            if err.response is not None and err.response.status_code == HTTP_NOT_FOUND:
                 return None
             raise
 

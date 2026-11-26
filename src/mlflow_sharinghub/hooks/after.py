@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -18,7 +18,7 @@
 
 import re
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 import requests
 from flask import Response, request
@@ -60,7 +60,10 @@ AFTER_REQUEST_HANDLERS = {
 }
 
 
-@catch_mlflow_exception
+@cast(
+    "Callable[[Callable[[Response], Response]], Callable[[Response], Response]]",
+    catch_mlflow_exception,
+)
 def after_request_hook(resp: Response) -> Response:
     """Execute handler (if exists) after mlflow response."""
     if is_error(resp.status_code):
@@ -69,7 +72,10 @@ def after_request_hook(resp: Response) -> Response:
         try:
             handler(resp)
         except requests.HTTPError as err:
-            if err.response.status_code == HTTP_UNAUTHORIZED:
+            if (
+                err.response is not None
+                and err.response.status_code == HTTP_UNAUTHORIZED
+            ):
                 return make_unauthorized_response()
             raise
     elif MAIN_JS_FILE_PATH.search(request.path):

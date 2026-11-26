@@ -1,25 +1,27 @@
-# Byte-compiled
-**/__pycache__
-
-# Caches
-/.*_cache
+# Python-generated files
+__pycache__/
+*.py[oc]
+dist/
+uv.lock
 
 # Virtual envs
-/.tox
-/*venv*
+.venv
 
-# Distribution / packaging
-/dist
+# Tests
+.coverage
+tests-reports
 
-# Unit test / coverage reports
-/.coverage*
-/tests-reports
+# Caches
+.*_cache
+
+# Env files
+.env
+
+# Config files
+/config.*
 
 # MLflow & MLflow SharingHub
 /data
 /mlruns
 /mlartifacts
 /_sessions
-
-# Environments
-/.env

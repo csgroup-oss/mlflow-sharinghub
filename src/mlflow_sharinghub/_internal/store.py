@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -30,8 +30,8 @@ from mlflow.store.model_registry.abstract_store import (
 )
 from mlflow.store.tracking.abstract_store import AbstractStore as AbstractTrackingStore
 
-_tracking_store = cast(AbstractTrackingStore, _get_tracking_store())
-_model_registry_store = cast(AbstractModelRegistryStore, _get_model_registry_store())
+_tracking_store = cast("AbstractTrackingStore", _get_tracking_store())
+_model_registry_store = cast("AbstractModelRegistryStore", _get_model_registry_store())
 
 
 def get_tracking_store() -> AbstractTrackingStore:

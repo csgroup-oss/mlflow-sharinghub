@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -19,6 +19,7 @@
 Utilities related to HTTP requests and URLs.
 """
 
+from collections.abc import Mapping
 from typing import Literal
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
 
@@ -61,10 +62,10 @@ def clean_url(url: str, trailing_slash: bool = False) -> str:
     raise ValueError(msg)
 
 
-def url_add_query_params(url: str, query_params: dict) -> str:
+def url_add_query_params(url: str, query_params: Mapping[str, str]) -> str:
     """Return URL with added query params from mapping."""
     url_parts = list(urlparse(url))
-    url_parts[4] = urlencode(dict(parse_qsl(url_parts[4])) | query_params)
+    url_parts[4] = urlencode(dict(parse_qsl(url_parts[4])) | dict(query_params))
     return urlunparse(url_parts)
 
 

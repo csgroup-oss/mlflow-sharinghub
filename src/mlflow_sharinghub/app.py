@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -19,10 +19,10 @@
 Contains the `create_app` function declared as the "mlflow.app" entrypoint.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from wsgiref.types import StartResponse, WSGIEnvironment
 
-from flask import Flask, Response
+from flask import Flask
 from flask_session import Session
 from mlflow.server import app as mlflow_app
 
@@ -40,7 +40,7 @@ class SharingHubDispatcher:
 
     def __call__(
         self, environ: WSGIEnvironment, start_response: StartResponse
-    ) -> Response:
+    ) -> Iterable[bytes]:
         """Patch the request environment before each call."""
         # Patch PATH_INFO for correct dispatching behaviour
         environ["PATH_INFO"] = self.path
@@ -80,10 +80,12 @@ def create_app(app: Flask = mlflow_app) -> Flask:
 
     def _project_mlflow(
         project_path: str, path: str
-    ) -> Callable[[WSGIEnvironment, StartResponse], Response]:
+    ) -> Callable[[WSGIEnvironment, StartResponse], Iterable[bytes]]:
         return SharingHubDispatcher(app, path=path, project_path=project_path)
 
-    def _main_mlflow(path: str) -> Callable[[WSGIEnvironment, StartResponse], Response]:
+    def _main_mlflow(
+        path: str,
+    ) -> Callable[[WSGIEnvironment, StartResponse], Iterable[bytes]]:
         return SharingHubDispatcher(app, path=path, project_path=None)
 
     wrapper_app.add_url_rule(

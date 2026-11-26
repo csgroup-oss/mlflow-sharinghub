@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -39,17 +39,19 @@ class TimedSessionStore[K, V]:
         self._name = name
         self._timeout = timeout
 
-    def _get_store(self) -> dict[K, V | None]:
-        return session.setdefault(self._name, {})
+    def _get_store(self) -> dict[K, tuple[float, V | None]]:
+        return cast(
+            "dict[K, tuple[float, V | None]]", session.setdefault(self._name, {})
+        )
 
     def get(self, key: K, default: V | None = None) -> V | None:
         """Get key from session store, return default if not found."""
         store = self._get_store()
-        val = cast(tuple[float, V | None] | None, store.get(key, default))
-        if val:
-            dt, val = val
-            if datetime.now(tz=UTC).timestamp() - dt < self._timeout:
-                return val
+        entry = store.get(key)
+        if entry is not None:
+            timestamp, value = entry
+            if datetime.now(tz=UTC).timestamp() - timestamp < self._timeout:
+                return value
             store.pop(key)
         return default
 
@@ -61,10 +63,10 @@ class TimedSessionStore[K, V]:
     def refresh(self, key: K) -> None:
         """Refresh key timestamp in session if present."""
         store = self._get_store()
-        val = cast(tuple[float, V | None] | None, store.get(key))
-        if val:
-            _, val = val
-            self.set(key, val)
+        entry = store.get(key)
+        if entry is not None:
+            _, value = entry
+            self.set(key, value)
 
     def clear(self) -> None:
         """Clear store."""

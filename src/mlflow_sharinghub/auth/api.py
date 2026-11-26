@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -20,6 +20,7 @@ Authentication-related functions.
 """
 
 from dataclasses import dataclass, field
+from typing import Any, cast
 
 import requests
 from flask import Response, make_response, redirect, render_template, request, session
@@ -45,9 +46,9 @@ class RequestAuth:
     cookies: dict[str, str] = field(default_factory=dict)
 
 
-def get_session_auth() -> dict:
+def get_session_auth() -> dict[str, Any]:
     """Returns the auth-related session data."""
-    return session.setdefault("auth", {})
+    return cast("dict[str, Any]", session.setdefault("auth", {}))
 
 
 def clear_auth_cache() -> None:
@@ -127,7 +128,7 @@ def make_unauthorized_response() -> Response:
     if "mlflow" in request.user_agent.string.lower():
         return make_auth_response("Bearer")
     if AppConfig.LOGIN_AUTO_REDIRECT:
-        return redirect(url_for("auth.login"))
+        return cast("Response", redirect(url_for("auth.login")))
     return make_response(make_login_page(), 401)
 
 

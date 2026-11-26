@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -19,4 +19,4 @@
 from .base import ProjectClient, ProjectInfo
 from .factory import create_client
 
-__all__ = ["create_client", "ProjectClient", "ProjectInfo"]
+__all__ = ["ProjectClient", "ProjectInfo", "create_client"]

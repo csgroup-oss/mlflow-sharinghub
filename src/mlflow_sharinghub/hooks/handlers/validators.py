@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -47,7 +47,7 @@ def _can_change_name(new_name: str, old_name: str) -> bool:
     new_name_suffix = _m.group().strip() if _m else None
     _m = _PROJECT_SUFFIX_PATTERN.search(old_name)
     old_name_suffix = _m.group().strip() if _m else None
-    return new_name_suffix and new_name_suffix == old_name_suffix
+    return new_name_suffix is not None and new_name_suffix == old_name_suffix
 
 
 def _get_experiment_from_experiment_id_request_param() -> Experiment:
@@ -57,13 +57,12 @@ def _get_experiment_from_experiment_id_request_param() -> Experiment:
 
 def _get_experiment_from_experiment_id_artifact_proxy() -> Experiment | None:
     if experiment_id := _get_experiment_id_from_view_args():
-        experiment = get_tracking_store().get_experiment(experiment_id)
-        return experiment
+        return get_tracking_store().get_experiment(experiment_id)
     return None
 
 
 def _get_experiment_id_from_view_args() -> str | None:
-    if artifact_path := request.view_args.get("artifact_path"):  # noqa: SIM102
+    if artifact_path := (request.view_args or {}).get("artifact_path"):  # noqa: SIM102
         if m := _EXPERIMENT_ID_PATTERN.match(artifact_path):
             return m.group(1)
     return None
@@ -85,7 +84,10 @@ def can_create_for_project() -> bool:
     if not project_path:
         return False
 
-    client = create_client(request_auth=get_request_auth())
+    request_auth = get_request_auth()
+    if request_auth is None:
+        return False
+    client = create_client(request_auth=request_auth)
     project = client.get_project(project_path)
     if project:
         # Will prevent sending a second request in get_permission_for_project

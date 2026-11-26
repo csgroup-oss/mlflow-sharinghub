@@ -1,5 +1,11 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
+
+Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`<major>.<minor>.<patch>`).
+
+## Unreleased
+
 ## 0.2.0 (2024-10-02)
 
 ### Bug fixes

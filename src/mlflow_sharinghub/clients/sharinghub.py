@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -18,6 +18,8 @@
 
 Contains SharingHub project client.
 """
+
+from typing import Any
 
 import requests
 
@@ -70,7 +72,7 @@ class SharinghubClient(ProjectClient):
                 url=url, headers=self.headers, cookies=self.cookies, timeout=30
             )
             response.raise_for_status()
-            project_data: dict = response.json()
+            project_data: dict[str, Any] = response.json()
 
             if _CATEGORY not in project_data["categories"]:
                 return None
@@ -81,7 +83,7 @@ class SharinghubClient(ProjectClient):
                 role=_ACCESS_LEVEL_MAPPING.get(project_data["access_level"], NO_ACCESS),
             )
         except requests.HTTPError as err:
-            if err.response.status_code == HTTP_NOT_FOUND:
+            if err.response is not None and err.response.status_code == HTTP_NOT_FOUND:
                 return None
             raise
 

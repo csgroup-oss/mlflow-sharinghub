@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -119,7 +119,7 @@ waitForElm('header').then((header) => {{
         headerRightLinks.appendChild(openLink);
     }}
 }});
-"""  # noqa: E501
+"""
 
 
 def alter_main_js(resp: Response) -> None:
@@ -131,15 +131,14 @@ def alter_main_js(resp: Response) -> None:
         base_url = clean_url(AppConfig.SHARINGHUB_URL)
         collection = AppConfig.SHARINGHUB_STAC_COLLECTION
         project_view = (
-            f"{base_url}/ui/#/api/stac/collections/"
-            f"{collection}/items/{project_path}"
+            f"{base_url}/ui/#/api/stac/collections/{collection}/items/{project_path}"
         )
     else:
         project_view = ""
     inject_js = ";\n" + _INJECT_JS.format(
         home_href=url_for("home", _root=True) if project_path else "",
         logout_href=url_for("auth.logout") if AppConfig.GITLAB_URL else "",
-        project_path=project_path if project_path else "",
+        project_path=project_path or "",
         project_view=project_view,
     )
 

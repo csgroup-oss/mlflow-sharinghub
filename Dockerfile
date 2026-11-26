@@ -1,58 +1,52 @@
-FROM python:3.12-slim-bookworm AS installer
+FROM python:3.12-slim-trixie AS base
 
-WORKDIR /install
+# Because even most recent images may contain recent vulnerabilities
+# we update and upgrade the system packages to the latest versions.
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/*
 
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+WORKDIR /app
+
+FROM base AS installer
 
 # Install build requirements
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends gcc git python3-dev libpq-dev && \
-    rm -rf /var/lib/apt/lists/*
-
-# Copy files needed for build
-COPY .git .git
-COPY pyproject.toml README.md LICENSE src ./
+# RUN apt-get update && \
+#     apt-get install -y --no-install-recommends gcc python3-dev libpq-dev && \
+#     rm -rf /var/lib/apt/lists/*
 
 # Generate python dependencies wheels
-RUN pip wheel --no-cache-dir --wheel-dir /install/wheels .[all]
+COPY pyproject.toml README.md LICENSE NOTICE /app/
+COPY src /app/src
+RUN pip wheel --no-cache-dir --wheel-dir /wheels .[all]
 
-FROM python:3.12-slim-bookworm
-
-ARG VERSION=latest
-
-LABEL version=${VERSION}
+FROM base AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
-ENV PATH=$PATH:/home/mlflow/.local/bin
 
-ENV MLFLOW_HOST=0.0.0.0
-ENV MLFLOW_PORT=5000
-ENV MLFLOW_BACKEND_STORE_URI=sqlite:///data/mlflow.db
-ENV MLFLOW_ARTIFACTS_DESTINATION=./data/mlartifacts
+ENV MLFLOW_BACKEND_STORE_URI=sqlite:////data/mlflow.db
+ENV MLFLOW_ARTIFACTS_DESTINATION=/data/mlartifacts
 
 # Install runtime requirements
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends libpq5 && \
-    pip install --no-cache-dir --upgrade pip setuptools && \
-    rm -rf /var/lib/apt/lists/*
+# RUN apt-get update && \
+#     apt-get install -y --no-install-recommends libpq5 && \
+#     pip install --no-cache-dir --upgrade pip setuptools && \
+#     rm -rf /var/lib/apt/lists/*
 
-RUN useradd -mrU -d /home/mlflow -s /bin/bash mlflow
+COPY --from=installer /wheels /wheels
 
-USER mlflow
+RUN pip install --no-cache-dir --no-deps /wheels/* && \
+    rm -rf /wheels
 
-WORKDIR /home/mlflow
+USER 1000:1000
 
-COPY --chown=mlflow:mlflow --from=installer /install/wheels wheels
+# Set the HOME environment variable to /tmp to avoid permission issues
+# with libs that try to write to the home directory, like caching purposes.
+ENV HOME=/tmp
 
-RUN pip install --user --no-cache-dir wheels/* && \
-    rm -rf wheels
-
-RUN mkdir data
-
-VOLUME ["/home/mlflow/data"]
+WORKDIR /app
 
 EXPOSE 5000
 
-CMD [ "mlflow", "server", "--app-name", "sharinghub"]
+CMD [ "mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--app-name", "sharinghub"]

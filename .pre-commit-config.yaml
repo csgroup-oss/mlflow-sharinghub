@@ -1,18 +1,21 @@
 # See https://pre-commit.com for more information
-# See https://pre-commit.com/hooks.html for more hooks
-default_stages: [commit]
-default_install_hook_types: [pre-commit, commit-msg, pre-push]
-default_language_version:
-  python: python3.12
+default_install_hook_types:
+  - commit-msg # commitizen
+  - pre-commit
+  - pre-push # commitizen-branch, test
+  - post-checkout # uv-sync
+  - post-merge # uv-sync
+  - post-rewrite # uv-sync
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: "v6.0.0"
     hooks:
       - id: check-added-large-files
+        args: ["--maxkb=1024"]
       - id: check-ast
       - id: check-case-conflict
-      - id: check-docstring-first
+      - id: check-executables-have-shebangs
       - id: check-json
       - id: check-merge-conflict
       - id: check-shebang-scripts-are-executable
@@ -20,63 +23,90 @@ repos:
       - id: check-toml
       - id: check-xml
       - id: check-yaml
-        exclude: "deploy/helm/mlflow-sharinghub/templates"
-      - id: debug-statements
+        args: ["--unsafe"]
+        exclude: deploy/helm
       - id: detect-private-key
       - id: end-of-file-fixer
-      - id: name-tests-test
-        args: ["--pytest-test-first"]
+      - id: mixed-line-ending
       - id: trailing-whitespace
 
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.18.4
+    rev: "v8.30.1"
     hooks:
       - id: gitleaks
 
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: v3.28.0
+    rev: "v4.20.1"
     hooks:
       - id: commitizen
       - id: commitizen-branch
-        args: [--rev-range, HEAD]
-        stages: [push]
+        args: ["--rev-range", "HEAD"]
+        stages: [pre-push]
+
+  - repo: https://github.com/hadolint/hadolint
+    rev: "v2.15.1"
+    hooks:
+      - id: hadolint-docker
+        args: ["--failure-threshold=warning"]
 
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: v0.18
+    rev: "v0.27"
     hooks:
       - id: validate-pyproject
 
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.41.0
+  - repo: https://github.com/google/addlicense
+    rev: "v1.2.0"
     hooks:
-      - id: markdownlint-fix
-        args: [ --disable, MD013, MD024, -- ]
-      - id: markdownlint
-        args: [ --disable, MD013, MD024, -- ]
+      - id: addlicense
+        args: ["-c", "CS GROUP", "-l", "apache"]
+        files: "^src"
+        types_or: [python, pyi]
 
-  - repo: https://github.com/hadolint/hadolint
-    rev: v2.12.0
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: "0.13.10"
     hooks:
-      - id: hadolint-docker
-        args: [--failure-threshold=warning, --ignore=DL3008, --ignore=DL3013]
+      - id: uv-lock
+      - id: uv-sync
+      - id: uv-audit
 
   - repo: local
     hooks:
+      - id: deptry
+        name: deptry
+        entry: uv run --quiet --group lint deptry
+        args: ["src"]
+        language: python
+        files: "^src"
+        types_or: [python, pyi]
+        pass_filenames: false
+        additional_dependencies: ["uv~=0.13.0"]
       - id: ruff-format
-        name: Ruff format (python)
-        entry: ruff format
+        name: ruff format (formatting)
+        entry: uv run --quiet --group lint ruff format
+        language: python
         files: "^(src|tests)"
-        types_or: [python]
+        types_or: [python, pyi]
+        additional_dependencies: ["uv~=0.13.0"]
+      - id: ruff-check
+        name: ruff check (linting)
+        entry: uv run --quiet --group lint ruff check
+        args: ["--fix"]
         language: python
-      - id: ruff-lint
-        name: Ruff lint (python)
-        entry: ruff check
-        args: [--fix, --exit-non-zero-on-fix]
         files: "^(src|tests)"
-        types_or: [python]
+        types_or: [python, pyi]
+        additional_dependencies: ["uv~=0.13.0"]
+      - id: mypy
+        name: mypy (static type checker)
+        entry: uv run --quiet --group lint mypy
         language: python
-      - id: copyright-header
-        name: Copyright header
-        entry: ./scripts/copyright.py
-        types_or: [python]
+        files: "^src"
+        types_or: [python, pyi]
+        additional_dependencies: ["uv~=0.13.0"]
+      - id: test
+        name: test
+        entry: uv run --quiet --group test pytest
         language: python
+        always_run: true
+        pass_filenames: false
+        stages: [pre-push]
+        additional_dependencies: ["uv~=0.13.0"]

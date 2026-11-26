@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -34,8 +34,10 @@ from mlflow_sharinghub._internal.store import (
     get_model_registry_store,
     get_tracking_store,
 )
-
-from . import validators
+from mlflow_sharinghub.permissions import (
+    get_permission_for_experiment,
+    get_permission_for_registered_model,
+)
 
 
 def _filter_entities(
@@ -90,7 +92,7 @@ def _search_refetch_experiments(req_msg: Any, resp_msg: Any) -> PagedList[Experi
 
 
 def _validate_experiment(experiment: Any) -> bool:
-    return validators.get_permission_for_experiment(
+    return get_permission_for_experiment(
         get_experiment_by_name(experiment.name)
     ).can_read
 
@@ -118,7 +120,7 @@ def _search_refetch_runs(req_msg: Any, resp_msg: Any) -> PagedList[Run]:
 
 
 def _validate_run(run: Any) -> bool:
-    return validators.get_permission_for_experiment(
+    return get_permission_for_experiment(
         get_tracking_store().get_experiment(run.info.experiment_id)
     ).can_read
 
@@ -146,7 +148,7 @@ def _search_refetch_registered_models(
 
 
 def _validate_registered_model(registered_model: Any) -> bool:
-    return validators.get_permission_for_registered_model(
+    return get_permission_for_registered_model(
         get_model_registry_store().get_registered_model(registered_model.name)
     ).can_read
 
@@ -176,7 +178,7 @@ def _search_refetch_models_versions(
 def _validate_model_version(model_version: Any) -> bool:
     _tracking_store = get_tracking_store()
     _model_registry_store = get_model_registry_store()
-    return validators.get_permission_for_experiment(
+    return get_permission_for_experiment(
         _tracking_store.get_experiment(
             _tracking_store.get_run(
                 _model_registry_store.get_model_version(

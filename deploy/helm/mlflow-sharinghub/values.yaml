@@ -33,7 +33,7 @@ mlflowSharinghub:
 
 persistence:
   enabled: true
-  mountPath: /home/mlflow/data
+  mountPath: /data
   storageClassName:
   accessModes:
     - ReadWriteOnce

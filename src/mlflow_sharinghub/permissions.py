@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -107,6 +107,8 @@ def get_permission_for_project(project_path: str) -> Permission:
     project_access_level = session_get_access_level(project_path)
     if project_access_level is None:
         request_auth = get_request_auth()
+        if request_auth is None:
+            return _ROLES_PERMISSIONS[NO_ACCESS]
         client = create_client(request_auth=request_auth)
         project = client.get_project(path=project_path)
         user_role = project.role if project else NO_ACCESS

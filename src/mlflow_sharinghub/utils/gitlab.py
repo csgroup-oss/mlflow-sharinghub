@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -66,11 +66,11 @@ class GitlabRole:
         project_permissions = project.get("permissions", {})
         project_access = project_permissions.get("project_access")
         group_access = project_permissions.get("group_access")
-        project_access = {} if project_access is None else project_access
-        group_access = {} if group_access is None else group_access
         access_level = max(
-            project_access.get("access_level", NO_ACCESS.access_level),
-            group_access.get("access_level", NO_ACCESS.access_level),
+            project_access["access_level"]
+            if project_access
+            else NO_ACCESS.access_level,
+            group_access["access_level"] if group_access else NO_ACCESS.access_level,
         )
         return _ALL_ROLES.get(access_level, NO_ACCESS)
 

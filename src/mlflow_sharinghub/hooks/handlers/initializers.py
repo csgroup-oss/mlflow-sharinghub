@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -46,11 +46,7 @@ def set_registered_model_project_tag(resp: Response) -> None:
     """Set the registered model project tag after CreateRegisteredModel."""
     response_message = CreateRegisteredModel.Response()
     parse_dict(resp.json, response_message)
-    name = (
-        response_message.registered_model.name
-        if response_message.registered_model.name
-        else request.json["name"]
-    )
+    name = response_message.registered_model.name or request.json["name"]
     project_path = get_project_path()
 
     tag = RegisteredModelTag(AppConfig.PROJECT_TAG, project_path)

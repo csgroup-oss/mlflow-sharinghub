@@ -134,7 +134,7 @@ make docker-build
 ```
 
 ```bash
-docker run --rm -v $(pwd)/data:/home/mlflow/data -p 5000:5000 --env-file .env --name mlflow-sharinghub mlflow-sharinghub:latest
+docker run --rm -v $(pwd)/data:/data -p 5000:5000 --env-file .env --name mlflow-sharinghub mlflow-sharinghub:latest
 # OR
 make docker-run
 ```
@@ -235,7 +235,7 @@ The MLflow server is rather flexible in the location were its data and artifacts
 
 #### Backend store
 
-By default, our docker image uses an sqlite database (a single file) for the data, located at `/home/mlflow/data/mlflow.db`.
+By default, our docker image uses an sqlite database (a single file) for the data, located at `/data/mlflow.db`.
 
 ##### PostgreSQL
 
@@ -271,7 +271,7 @@ mlflowSharinghub:
 
 #### Artifacts store
 
-By default, our docker image uses a directory for the artifacts, located at `/home/mlflow/data/mlartifacts`.
+By default, our docker image uses a directory for the artifacts, located at `/data/mlartifacts`.
 
 ##### S3
 

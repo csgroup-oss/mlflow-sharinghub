@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
 #
 # This file is part of SharingHub project
 #
@@ -17,7 +17,7 @@
 """Before request hooks handlers."""
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 import requests
 from flask import Response, request
@@ -145,7 +145,10 @@ def _get_proxy_artifact_validator(
     }.get(method)
 
 
-@catch_mlflow_exception
+@cast(
+    "Callable[[Callable[[], Response | None]], Callable[[], Response | None]]",
+    catch_mlflow_exception,
+)
 def before_request_hook() -> Response | None:
     """Execute handler (if exists) before mlflow processing of the request."""
     if is_unprotected_route(request.path):
@@ -157,7 +160,7 @@ def before_request_hook() -> Response | None:
     try:
         return _request_validate()
     except requests.HTTPError as err:
-        if err.response.status_code == HTTP_UNAUTHORIZED:
+        if err.response is not None and err.response.status_code == HTTP_UNAUTHORIZED:
             return make_unauthorized_response()
         raise
 
