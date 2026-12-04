@@ -323,6 +323,30 @@ ingress:
         - mlflow.<domain-name>
 ```
 
+For Gateway API deployments, disable Ingress and enable `httproute`. Set
+`httproute.parentRefs` to an existing Gateway or ListenerSet. To create a
+ListenerSet with this chart instead, configure it as follows; the HTTPRoute
+will attach to its HTTPS listener automatically:
+
+```yaml
+ingress:
+  enabled: false
+
+httproute:
+  enabled: true
+  hostnames:
+    - mlflow.<domain-name>
+
+listenerset:
+  enabled: true
+  parentRef:
+    name: envoy
+    namespace: envoy-gateway-system
+  hostname: mlflow.<domain-name>
+  tls:
+    secretName: mlflow-sharinghub-tls
+```
+
 When all is done, install/update your deployment:
 
 ```bash
