@@ -9,7 +9,7 @@ COMMITIZEN=$(UV) run --group vcs cz
 RUFF=$(UV) run --group lint ruff
 MYPY=$(UV) run --group lint mypy
 PYTEST=$(UV) run --group test pytest
-MLFLOW=$(UV) run --env-file .env mlflow
+MLFLOW=$(UV) run --env-file .env --all-extras mlflow
 
 DEV=1
 
@@ -19,7 +19,7 @@ IMAGE_TAG=$(shell \
   echo dev.g$$(git rev-list HEAD -1 --abbrev-commit) \
 )
 
-MLFLOW_SERVER_ARGS=--backend-store-uri sqlite:///data/mlflow.db --artifacts-destination ./data/mlartifacts --app-name sharinghub
+MLFLOW_SERVER_ARGS=--enable-workspaces --app-name sharinghub
 
 .PHONY: default pipeline release dev-release setup install install-dev shell
 .PHONY: pre-commit build lint test run docker-build docker-run clean help
@@ -35,7 +35,7 @@ release: ## Bump version, create tag and update 'CHANGELOG.md'.
 dev-release: ## Bump dev version, create tag, update Helm Chart version.
 	@$(COMMITIZEN) bump --yes --devrelease $(DEV)
 
-setup: install-dev ## Run 'install-dev' and install pre-commit hooks, copy 'env.template' to '.env'.
+setup: install-dev ## Install development tools/hooks and copy local configuration templates.
 	@$(PRE_COMMIT) install --install-hooks
 	@[ ! -f .env ] && cp env.template .env || true
 
@@ -81,7 +81,7 @@ docker-run: ## Run docker container.
 		--rm \
 		--env-file .env \
 		--publish 5000:5000 \
-		--volume $(PWD)/data:/app/data \
+		--volume $(PWD)/data:/data \
 		--name $(IMAGE_NAME) \
 		$(IMAGE_NAME):$(IMAGE_TAG)
 

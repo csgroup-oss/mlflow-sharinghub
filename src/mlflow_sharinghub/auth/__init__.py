@@ -1,6 +1,4 @@
-# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
-#
-# This file is part of SharingHub project
+# Copyright 2026 CS GROUP
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,22 +12,44 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Auth package."""
+"""Browser and API authentication, plus request-level workspace authorization."""
 
-from .api import (
-    RequestAuth,
-    get_request_auth,
-    is_authenticated,
-    make_unauthorized_response,
+from mlflow_sharinghub.auth.browser import (
+    auth_blueprint,
+    authorize,
+    gitlab_login,
+    index,
+    login,
+    logout,
+    register_auth_routes,
+    sharinghub_login,
 )
-from .client import oauth
-from .views import bp
+from mlflow_sharinghub.auth.middleware import (
+    SharingHubASGI,
+    SharingHubWSGI,
+    _minimum_access_level,
+    forwarded_headers,
+    is_control,
+    normalized_path,
+    prepare_user,
+    response_for_error,
+)
 
 __all__ = [
-    "RequestAuth",
-    "bp",
-    "get_request_auth",
-    "is_authenticated",
-    "make_unauthorized_response",
-    "oauth",
+    "SharingHubASGI",
+    "SharingHubWSGI",
+    "_minimum_access_level",
+    "auth_blueprint",
+    "authorize",
+    "forwarded_headers",
+    "gitlab_login",
+    "index",
+    "is_control",
+    "login",
+    "logout",
+    "normalized_path",
+    "prepare_user",
+    "register_auth_routes",
+    "response_for_error",
+    "sharinghub_login",
 ]

@@ -1,6 +1,4 @@
-# Copyright 2026, CS GROUP, https://www.cs-soprasteria.com/
-#
-# This file is part of SharingHub project
+# Copyright 2026 CS GROUP
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,99 +12,67 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""App module.
+"""MLflow application entry point."""
 
-Contains the `create_app` function declared as the "mlflow.app" entrypoint.
-"""
+import os
+from typing import TYPE_CHECKING
 
-from collections.abc import Callable, Iterable
-from wsgiref.types import StartResponse, WSGIEnvironment
-
+from fastapi import FastAPI
 from flask import Flask
-from flask_session import Session
 from mlflow.server import app as mlflow_app
+from mlflow.server.fastapi_app import create_fastapi_app
+from werkzeug.middleware.dispatcher import DispatcherMiddleware
 
-from mlflow_sharinghub import auth, config, hooks
-from mlflow_sharinghub.utils.http import HTTP_METHODS
+from mlflow_sharinghub.auth import (
+    SharingHubASGI,
+    SharingHubWSGI,
+    register_auth_routes,
+)
+from mlflow_sharinghub.config import validate_server_configuration
+from mlflow_sharinghub.control import (
+    ControlMount,
+    create_control_app,
+    create_permissions_app,
+)
+from mlflow_sharinghub.manage import register_manage_routes
+from mlflow_sharinghub.services import get_services
 
-
-class SharingHubDispatcher:
-    """Flask dispatcher for project-path-based routing for SharingHub."""
-
-    def __init__(self, app: Flask, path: str, project_path: str | None) -> None:
-        self.app = app
-        self.path = "/" + path
-        self.project_path = project_path
-
-    def __call__(
-        self, environ: WSGIEnvironment, start_response: StartResponse
-    ) -> Iterable[bytes]:
-        """Patch the request environment before each call."""
-        # Patch PATH_INFO for correct dispatching behaviour
-        environ["PATH_INFO"] = self.path
-        # Store the project path in the request environ
-        environ["_PROJECT_PATH"] = self.project_path
-        # Fix http/https behind proxy
-        if scheme := environ.get("HTTP_X_FORWARDED_PROTO"):
-            environ["wsgi.url_scheme"] = scheme
-        return self.app(environ, start_response)
+if TYPE_CHECKING:
+    from _typeshed.wsgi import WSGIApplication
 
 
-def create_app(app: Flask = mlflow_app) -> Flask:
-    """Create a wrapper flask app.
-
-    Returns a flask app that handles root and project views routing
-    and delegates the calls to the mlflow server app, while operating
-    before and after requests hooks to alter the behavior.
-    Also adds authentication routes.
-    """
-    # Configure
-    app.config.from_object(config.AppConfig)
-
-    # Requests hooks
-    app.before_request(hooks.before_request_hook)
-    app.after_request(hooks.after_request_hook)
-
-    # Extra routes
-    app.register_blueprint(auth.bp, url_prefix="/auth")
-
-    # Setup session
-    Session(app)
-
-    # Setup oauth
-    auth.oauth.init_app(app)
-
-    wrapper_app = Flask(app.name + "+sharinghub")
-
-    def _project_mlflow(
-        project_path: str, path: str
-    ) -> Callable[[WSGIEnvironment, StartResponse], Iterable[bytes]]:
-        return SharingHubDispatcher(app, path=path, project_path=project_path)
-
-    def _main_mlflow(
-        path: str,
-    ) -> Callable[[WSGIEnvironment, StartResponse], Iterable[bytes]]:
-        return SharingHubDispatcher(app, path=path, project_path=None)
-
-    wrapper_app.add_url_rule(
-        "/<path:project_path>/tracking/",
-        view_func=_project_mlflow,
-        defaults={"path": ""},
-    )
-    wrapper_app.add_url_rule(
-        "/<path:project_path>/tracking/<path:path>",
-        view_func=_project_mlflow,
-        methods=HTTP_METHODS,
-    )
-    wrapper_app.add_url_rule(
-        "/",
-        view_func=_main_mlflow,
-        defaults={"path": ""},
-    )
-    wrapper_app.add_url_rule(
-        "/<path:path>",
-        view_func=_main_mlflow,
-        methods=HTTP_METHODS,
+def create_app(app: Flask = mlflow_app) -> Flask | FastAPI:
+    """Compose legacy browser/API auth with project-aware workspace policy."""
+    service = get_services()
+    validate_server_configuration(service.settings)
+    existing = app.extensions.get("sharinghub")
+    if isinstance(existing, (Flask, FastAPI)):
+        return existing
+    prefix = os.environ.get("_MLFLOW_STATIC_PREFIX", "").rstrip("/")
+    register_auth_routes(app, service.settings, prefix)
+    register_manage_routes(app, prefix)
+    control = ControlMount(create_control_app().wsgi_app)
+    permissions = ControlMount(create_permissions_app().wsgi_app)
+    mounts: dict[str, WSGIApplication] = {
+        f"{prefix}/{api}/3.0/mlflow/{suffix}": application
+        for api in ("api", "ajax-api")
+        for suffix, application in (
+            ("workspaces", control),
+            ("users/current", permissions),
+        )
+    }
+    app.wsgi_app = SharingHubWSGI(  # type: ignore[method-assign]
+        DispatcherMiddleware(app.wsgi_app, mounts), service, app, prefix
     )
 
-    return wrapper_app
+    if os.environ.get("_MLFLOW_SGI_NAME") == "uvicorn":
+        native_app = create_fastapi_app(app)
+        native_app.add_middleware(
+            SharingHubASGI, store=service, flask_app=app, prefix=prefix
+        )
+        installed: Flask | FastAPI = native_app
+    else:
+        installed = app
+
+    app.extensions["sharinghub"] = installed
+    return installed

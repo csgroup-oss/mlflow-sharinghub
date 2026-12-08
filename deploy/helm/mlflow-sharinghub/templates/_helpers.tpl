@@ -62,12 +62,24 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
-Generate postgres service host name according to postgres architecture (standalone or replication)
+Embedded database names and selectors.
 */}}
-{{- define "postgresql.host" -}}
-{{- if eq .Values.postgresql.architecture "replication" }}
-{{- printf "%s-postgresql-primary" .Release.Name }}
-{{- else }}
-{{- printf "%s-postgresql" .Release.Name }}
+{{- define "mlflow-sharinghub.database.fullname" -}}
+{{- printf "%s-database" (include "mlflow-sharinghub.fullname" . | trunc 54 | trimSuffix "-") -}}
 {{- end }}
+
+{{- define "mlflow-sharinghub.database.selectorLabels" -}}
+{{- $appName := include "mlflow-sharinghub.name" . -}}
+{{- $dbName := printf "%s-db" ($appName | trunc 60) -}}
+app.kubernetes.io/name: {{ if eq $appName $dbName }}postgresql-database{{ else }}{{ $dbName }}{{ end }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+app.kubernetes.io/component: database
+{{- end }}
+
+{{- define "mlflow-sharinghub.database.secretName" -}}
+{{- .Values.database.auth.existingSecret | default (include "mlflow-sharinghub.database.fullname" .) -}}
+{{- end }}
+
+{{- define "mlflow-sharinghub.database.claimName" -}}
+{{- .Values.database.persistence.existingClaim | default (include "mlflow-sharinghub.database.fullname" .) -}}
 {{- end }}

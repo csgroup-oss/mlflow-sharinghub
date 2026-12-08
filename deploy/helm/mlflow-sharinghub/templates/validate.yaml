@@ -1,3 +1,30 @@
+{{- $legacyPostgresql := .Values.postgresql | default dict }}
+{{- if $legacyPostgresql.enabled }}
+  {{- fail "postgresql.enabled is no longer supported; migrate Bitnami PostgreSQL and configure database.enabled instead (see the chart README)" }}
+{{- end }}
+{{- if (.Values.database | default dict).enabled }}
+  {{- if and .Values.database.auth.existingSecret .Values.database.auth.password }}
+    {{- fail "database.auth.existingSecret and database.auth.password cannot both be set" }}
+  {{- end }}
+  {{- if not (or .Values.database.auth.existingSecret .Values.database.auth.password) }}
+    {{- fail "database.auth.existingSecret or database.auth.password is required when database.enabled=true" }}
+  {{- end }}
+  {{- if not .Values.database.auth.passwordKey }}
+    {{- fail "database.auth.passwordKey is required when database.enabled=true" }}
+  {{- end }}
+  {{- if not (regexMatch "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" .Values.database.auth.username) }}
+    {{- fail "database.auth.username must contain only URL-safe letters, digits, underscores, dots or hyphens and start with a letter, digit or underscore" }}
+  {{- end }}
+  {{- if not (regexMatch "^[A-Za-z0-9_][A-Za-z0-9_.-]*$" .Values.database.auth.database) }}
+    {{- fail "database.auth.database must contain only URL-safe letters, digits, underscores, dots or hyphens and start with a letter, digit or underscore" }}
+  {{- end }}
+  {{- if and .Values.database.auth.password (not (regexMatch "^[A-Za-z0-9._~-]+$" .Values.database.auth.password)) }}
+    {{- fail "database.auth.password must contain only URL-unreserved characters (letters, digits, '.', '_', '~', '-')" }}
+  {{- end }}
+  {{- if and (not .Values.database.persistence.enabled) .Values.database.persistence.existingClaim }}
+    {{- fail "database.persistence.existingClaim requires database.persistence.enabled=true" }}
+  {{- end }}
+{{- end }}
 {{- if .Values.httproute.enabled }}
   {{- if .Values.ingress.enabled }}
     {{- fail "ingress.enabled and httproute.enabled cannot both be true" }}

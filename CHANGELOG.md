@@ -6,6 +6,11 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`<ma
 
 ## Unreleased
 
+### Breaking changes
+
+- Replace the Helm chart's Bitnami PostgreSQL dependency with a chart-managed
+  PostgreSQL instance. See the chart README for new values and migration steps.
+
 ## 0.2.0 (2024-10-02)
 
 ### Bug fixes

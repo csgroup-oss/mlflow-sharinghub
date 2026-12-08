@@ -17,11 +17,5 @@ tests-reports
 # Env files
 .env
 
-# Config files
-/config.*
-
-# MLflow & MLflow SharingHub
+# MLflow
 /data
-/mlruns
-/mlartifacts
-/_sessions

@@ -15,16 +15,6 @@ See project link for details.
 
 - boto3: https://github.com/boto/boto3
 - mlflow: https://github.com/mlflow/mlflow
-- requests: https://github.com/psf/requests
-
-================================================================
-The GNU LGPL v3.0 License
-================================================================
-
-The following components are provided under the GNU LGPL v3.0 License (https://opensource.org/license/lgpl-3-0).
-See project link for details.
-
-- psycopg2: https://github.com/psycopg/psycopg2
 
 ================================================================
 The MIT License
@@ -33,8 +23,11 @@ The MIT License
 The following components are provided under the MIT License (https://opensource.org/licenses/mit).
 See project link for details.
 
-- authlib: https://github.com/lepture/authlib
-- setuptools: https://github.com/pypa/setuptools
+- anyio: https://github.com/agronholm/anyio
+- fastapi: https://github.com/fastapi/fastapi
+- pydantic: https://github.com/pydantic/pydantic
+- pydantic-settings: https://github.com/pydantic/pydantic-settings
+- sqlalchemy: https://github.com/sqlalchemy/sqlalchemy
 
 ================================================================
 The BSD-3-Clause License
@@ -43,7 +36,8 @@ The BSD-3-Clause License
 The following components are provided under the BSD-3-Clause License (https://opensource.org/licenses/BSD-3-Clause).
 See project link for details.
 
+- click: https://github.com/pallets/click/
 - Flask: https://github.com/pallets/flask
-- Flask-Session: https://github.com/pallets-eco/flask-session
-- cachelib: https://github.com/pallets-eco/cachelib
-- python-dotenv: https://github.com/theskumar/python-dotenv
+- httpx: https://github.com/encode/httpx
+- starlette: https://github.com/Kludex/starlette
+- werkzeug: https://github.com/pallets/werkzeug

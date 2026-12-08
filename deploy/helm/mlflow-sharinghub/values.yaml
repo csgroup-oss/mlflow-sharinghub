@@ -16,19 +16,30 @@ mlflowSharinghub:
   host: "0.0.0.0"
   worker: "4"
   debug: false
+  # Comma-separated MLflow Host headers and CORS origins.
+  allowedHosts:
+  corsAllowedOrigins:
   loginAutoRedirect: false
+  sessionDir:  # Defaults to <persistence.mountPath>/sessions.
+  sessionCookieSecure: true
+  workspacePrefix: project-
+  cacheTtl: 10
+  httpTimeout: 10
   existingSecret:
   # Storage
   backendStoreUri:
   backendStoreUriSecret: false
   artifactsDestination:
+  artifactsPresignedOnly: false
   # SharingHub integration
   sharinghubUrl:
+  sharinghubSessionCookie: sharinghub-session
   sharinghubStacCollection:
   sharinghubAuthDefaultToken: false
   # GitLab integration
   gitlabUrl:
   gitlabMandatoryTopics:
+  gitlabOauthEnabled: true
   gitlabOauthExistingSecret:
 
 persistence:
@@ -54,9 +65,9 @@ extraVolumeMounts: []
 ##
 extraVolumes: []
 
-## A dictionnary to add extra environment variables
+## Additional Kubernetes environment variable entries.
 ##
-extraEnv: {}
+extraEnv: []
 
 serviceAccount:
   # Specifies whether a service account should be created
@@ -69,8 +80,8 @@ serviceAccount:
 
 podAnnotations: {}
 
-podSecurityContext: {}
-  # fsGroup: 2000
+podSecurityContext:
+  fsGroup: 1000
 
 securityContext: {}
   # capabilities:
@@ -176,22 +187,30 @@ tolerations: []
 
 affinity: {}
 
-postgresql:
+database:
   enabled: false
-
+  image:
+    repository: postgres
+    tag: "17.9-bookworm"
+    pullPolicy: IfNotPresent
   auth:
-    postgresPassword: ""
     username: "mlflow"
-    password: "mlflow"
+    password: ""
     database: "mlflow"
     existingSecret: ""
-
-    secretKeys:
-      adminPasswordKey: postgres-password
-      userPasswordKey: password
-
+    passwordKey: password
   persistence:
     enabled: true
     existingClaim: ""
     storageClass: ""
+    accessModes:
+      - ReadWriteOnce
     size: 8Gi
+    annotations:
+      helm.sh/resource-policy: keep
+  resources: {}
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}

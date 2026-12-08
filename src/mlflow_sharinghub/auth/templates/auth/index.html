@@ -88,29 +88,19 @@
         {% else %}
         <p>Unexpected error? Please contact the administrator.</p>
         {% endif %}
-        {% if project_path %}
-        <p><b>Project</b>: {{ project_path }}</p>
-        {% endif %}
       </div>
       <div class="container">
-        {% if not authenticated %}
-        <a class="btn login" href="{{ url_for('auth.login') }}">Login</a>
-        {% else %}
-        <p>
-          You are already connected
-          {% if session_auth and session_auth.get("userinfo") %}
-          as {{ session_auth["userinfo"]["name"] }} ({{ session_auth["userinfo"]["email"] }})
-          {% endif %}
-        </p>
-        <div>
-          <a class="btn back" href="{{ url_for('serve') }}"> Back</a>
-          {% if project_path %}
-          <a class="btn home" href="{{ url_for('home', _root=True) }}">Home</a>
-          {% endif %}
-          {% if gitlab %}
-          <a class="btn logout" href="{{ url_for('auth.logout') }}">Logout</a>
-          {% endif %}
-        </div>
+        {% if gitlab_login %}
+        <a class="btn login" href="{{ gitlab_login }}">Sign in with GitLab</a>
+        {% endif %}
+        {% if sharinghub_login %}
+        <a class="btn login" href="{{ sharinghub_login }}">Sign in with SharingHub</a>
+        {% endif %}
+        {% if back %}
+        <a class="btn back" href="{{ back }}">Back</a>
+        {% endif %}
+        {% if logout %}
+        <a class="btn logout" href="{{ logout }}">Logout</a>
         {% endif %}
       </div>
     </div>

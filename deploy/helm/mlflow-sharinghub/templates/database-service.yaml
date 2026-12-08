@@ -1,0 +1,16 @@
+{{- if (.Values.database | default dict).enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mlflow-sharinghub.database.fullname" . }}
+  labels:
+    {{- include "mlflow-sharinghub.database.selectorLabels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: postgresql
+  selector:
+    {{- include "mlflow-sharinghub.database.selectorLabels" . | nindent 4 }}
+{{- end }}

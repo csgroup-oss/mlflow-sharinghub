@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage workspaces | MLflow</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+          Arial, sans-serif;
+        color: #243247;
+        background: #0b3574;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        display: flex;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: clamp(1.5rem, 5vw, 4rem) 1rem;
+        background: #0b3574;
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+
+      main {
+        width: min(100%, 58rem);
+        height: fit-content;
+        padding: clamp(1.5rem, 4vw, 2.75rem);
+        border-radius: 1.5rem;
+        background: #fff;
+        box-shadow: 5px 5px 20px rgb(0 0 0 / 24%);
+      }
+
+      .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 1.75rem;
+      }
+
+      h1 {
+        margin: 0 0 .4rem;
+        color: #0b3574;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        line-height: 1.2;
+      }
+
+      .muted { margin: 0; color: #5c6878; }
+
+      .back-link {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: .55rem 1.15rem;
+        border-radius: 1.5rem;
+        background: #2272b4;
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color .15s ease;
+      }
+
+      .back-link:hover { background: #0b3574; }
+
+      .back-link:focus-visible,
+      button:focus-visible {
+        outline: 3px solid #008192;
+        outline-offset: 3px;
+      }
+
+      #delete-error {
+        margin: 0 0 1.25rem;
+        padding: .85rem 1rem;
+        border: 1px solid #e6a3ad;
+        border-radius: .6rem;
+        background: #fff1f2;
+        color: #9e102c;
+      }
+
+      #delete-error[hidden] { display: none; }
+
+      ul { margin: 0; padding: 0; list-style: none; }
+
+      .workspace {
+        margin: 0 0 1rem;
+        padding: 1.25rem 1.4rem;
+        border: 1px solid #dce5ef;
+        border-left: 4px solid #008192;
+        border-radius: .75rem;
+        background: #fff;
+      }
+
+      .workspace:last-child { margin-bottom: 0; }
+      .workspace h2 { margin: 0; color: #0b3574; font-size: 1.2rem; }
+      .workspace-description { margin: .45rem 0 0; color: #5c6878; }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+        margin-top: 1rem;
+      }
+
+      button {
+        min-height: 2.75rem;
+        padding: .6rem 1.2rem;
+        border: 0;
+        border-radius: 1.5rem;
+        background: #2272b4;
+        color: #fff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 600;
+        transition: background-color .15s ease, opacity .15s ease;
+      }
+
+      button:hover { background: #0b3574; }
+      button[data-mode="CASCADE"] { background: #9e102c; }
+      button[data-mode="CASCADE"]:hover { background: #780d22; }
+      button:disabled { cursor: wait; opacity: .65; }
+
+      .empty-state {
+        margin: 0;
+        padding: 1.5rem;
+        border: 1px dashed #b7c8da;
+        border-radius: .75rem;
+        background: #f7faff;
+        color: #5c6878;
+        text-align: center;
+      }
+
+      @media (max-width: 38rem) {
+        .page-header { flex-direction: column-reverse; gap: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <div>
+          <h1>Manage workspaces</h1>
+          <p class="muted">Only workspaces you can manage as a project Maintainer or Owner are shown.</p>
+        </div>
+        <a class="back-link" href="{{ mlflow_home_url }}">Back to MLflow</a>
+      </header>
+      <p id="delete-error" role="alert" hidden></p>
+      {% if workspaces %}
+        <ul>
+          {% for workspace in workspaces %}
+            <li class="workspace" data-workspace="{{ workspace.name }}">
+              <h2>{{ workspace.name }}</h2>
+              {% if workspace.description %}
+                <p class="workspace-description">{{ workspace.description }}</p>
+              {% endif %}
+              <div class="actions">
+                <button type="button" data-delete-workspace="{{ workspace.name }}" data-mode="RESTRICT">
+                  Delete empty (RESTRICT)
+                </button>
+                <button type="button" data-delete-workspace="{{ workspace.name }}" data-mode="CASCADE">
+                  Delete with all contents (CASCADE)
+                </button>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-state">No provisioned workspaces are available for you to manage.</p>
+      {% endif %}
+    </main>
+    <script defer src="{{ url_for('sharinghub_manage.static', filename='manage-page.js') }}"
+            data-api-base="{{ api_base }}" data-auth-url="{{ auth_url }}"></script>
+  </body>
+</html>
