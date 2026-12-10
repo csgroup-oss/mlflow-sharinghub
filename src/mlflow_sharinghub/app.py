@@ -1,4 +1,4 @@
-# Copyright 2024, CS GROUP - France, https://www.csgroup.eu/
+# Copyright 2026, CS GROUP - France, https://www.csgroup.eu/
 #
 # This file is part of SharingHub project
 #
@@ -19,9 +19,11 @@
 Contains the `create_app` function declared as the "mlflow.app" entrypoint.
 """
 
+import os
 from collections.abc import Callable
 from wsgiref.types import StartResponse, WSGIEnvironment
 
+from a2wsgi import WSGIMiddleware
 from flask import Flask, Response
 from flask_session import Session
 from mlflow.server import app as mlflow_app
@@ -52,13 +54,13 @@ class SharingHubDispatcher:
         return self.app(environ, start_response)
 
 
-def create_app(app: Flask = mlflow_app) -> Flask:
+def create_app(app: Flask = mlflow_app) -> Flask | WSGIMiddleware:
     """Create a wrapper flask app.
 
-    Returns a flask app that handles root and project views routing
-    and delegates the calls to the mlflow server app, while operating
-    before and after requests hooks to alter the behavior.
-    Also adds authentication routes.
+    Returns a flask app (or ASGI WSGIMiddleware wrapper when running under
+    Uvicorn) that handles root and project views routing and delegates the calls
+    to the mlflow server app, while operating before and after requests hooks to
+    alter the behavior. Also adds authentication routes.
     """
     # Configure
     app.config.from_object(config.AppConfig)
@@ -106,5 +108,8 @@ def create_app(app: Flask = mlflow_app) -> Flask:
         view_func=_main_mlflow,
         methods=HTTP_METHODS,
     )
+
+    if os.environ.get("_MLFLOW_SGI_NAME") == "uvicorn":
+        return WSGIMiddleware(wrapper_app)
 
     return wrapper_app

@@ -40,11 +40,12 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "authlib~=1.3.0",
+    "a2wsgi~=1.10",
+    "authlib>=1.9.1",
     "cachelib~=0.13",
-    "mlflow~=2.14.1",
-    "setuptools",
-    "requests~=2.31",
+    "mlflow>=3.17.2",
+    "setuptools>=78.1.1",
+    "requests>=2.32",
     "Flask-Session~=0.8",
     "Flask~=3.0",
     "python-dotenv~=1.0",
@@ -64,7 +65,7 @@ postgres = [
     "psycopg2~=2.9",
 ]
 s3 = [
-    "boto3~=1.34",
+    "boto3>=1.35",
 ]
 
 [project.entry-points."mlflow.app"]

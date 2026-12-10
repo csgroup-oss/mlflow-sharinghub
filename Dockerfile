@@ -1,4 +1,4 @@
-FROM python:3.12-slim-bookworm AS installer
+FROM python:3.12-slim-trixie AS installer
 
 WORKDIR /install
 
@@ -17,7 +17,7 @@ COPY pyproject.toml README.md LICENSE src ./
 # Generate python dependencies wheels
 RUN pip wheel --no-cache-dir --wheel-dir /install/wheels .[all]
 
-FROM python:3.12-slim-bookworm
+FROM python:3.12-slim-trixie
 
 ARG VERSION=latest
 
@@ -35,7 +35,6 @@ ENV MLFLOW_ARTIFACTS_DESTINATION=./data/mlartifacts
 # Install runtime requirements
 RUN apt-get update && \
     apt-get install -y --no-install-recommends libpq5 && \
-    pip install --no-cache-dir --upgrade pip setuptools && \
     rm -rf /var/lib/apt/lists/*
 
 RUN useradd -mrU -d /home/mlflow -s /bin/bash mlflow
